@@ -1,0 +1,117 @@
+{
+  "repo": "chandaluri786/Content-Based-Epidemic-Intelligence-for-Recurring-Seasonal-Epidemics",
+  "slug": "epidemic-intelligence",
+  "title": "Reading flu news, not counting it",
+  "categories": [
+    "AI Engineering",
+    "Data Science"
+  ],
+  "summary": "An ASU capstone that turns 50,640 flu news stories into structured case counts with a rulebook-driven LLM, then tests whether those counts detect the start of a flu season better than counting articles.",
+  "technologies": [
+    "Python",
+    "GDELT",
+    "DeepSeek",
+    "Trafilatura",
+    "Bayesian change-point detection"
+  ],
+  "signal": "Reported counts caught 19 of 22 season starts. Article volume caught 7.",
+  "decision": "Score every signal with the same detectors, settings search, and hit window, so any difference comes from what was counted.",
+  "kind": "ASU capstone · team of four",
+  "featuredOrder": 5,
+  "sources": [
+    {
+      "label": "Pipeline documentation",
+      "url": "https://github.com/chandaluri786/Content-Based-Epidemic-Intelligence-for-Recurring-Seasonal-Epidemics/blob/HEAD/README.md"
+    },
+    {
+      "label": "Signal results and leave-one-season-out evaluation",
+      "url": "https://github.com/chandaluri786/Content-Based-Epidemic-Intelligence-for-Recurring-Seasonal-Epidemics/blob/HEAD/flu_signal/ITEM_SIGNAL_RESULTS.md"
+    },
+    {
+      "label": "Extractor, rulebook, and scoring",
+      "url": "https://github.com/chandaluri786/Content-Based-Epidemic-Intelligence-for-Recurring-Seasonal-Epidemics/blob/HEAD/llm-extractor/README.md"
+    },
+    {
+      "label": "Report figures and headline numbers",
+      "url": "https://github.com/chandaluri786/Content-Based-Epidemic-Intelligence-for-Recurring-Seasonal-Epidemics/blob/HEAD/report_figures/README.md"
+    }
+  ],
+  "study": {
+    "problem": "Event-based surveillance systems flag a disease when coverage spikes, so a burst of vaccine-campaign stories looks the same as a burst of illness. Can a language model that reads what flu articles report detect the start of a flu season, as measured by WHO FluNet test positivity, better than counting how many flu articles there are?",
+    "built": "With a team of four, built an end-to-end pipeline from GDELT news records to onset alarms, scored against WHO FluNet. My commits cover pooling the corpus, the stratified labeling split and rulebook, the full extraction runs on Fireworks and DeepSeek with cached prompt prefixes, the weekly signals and change-point detectors, the leave-one-season-out evaluation, and the report figures.",
+    "flow": [
+      "GDELT news records",
+      "LLM rulebook extraction",
+      "Weekly change-point alarms",
+      "Scored against FluNet"
+    ],
+    "architecture": "GDELT records for six countries and the 2015–2024 seasons are kept when they carry an influenza theme and fall within ten weeks before to two weeks after a FluNet onset. Pages are fetched and cleaned with Trafilatura, and near-copies (Jaccard ≥ 0.8, MinHash) are removed, leaving 50,640 stories. A flu-vocabulary filter passes 39,248 to DeepSeek V4.1 Flash at temperature zero, which follows a numbered rulebook to judge each article and extract cases, admissions, deaths, and trends with quoted evidence. Weekly counts are Anscombe-transformed and passed to BCP and BOCPD detectors over 22 country-seasons in the United States, Australia, and India.",
+    "decisions": [
+      {
+        "title": "Count what articles report",
+        "body": "Article volume rises with vaccine campaigns, policy debates, and avian flu. The model extracts the reported numbers instead, each field tied to a quoted sentence, and places each count in the week its events happened rather than the week it was published."
+      },
+      {
+        "title": "One rule, one answer",
+        "body": "The first labeling guide handled the yes-or-no judgment (F1 79.0%) but collapsed on fields: 39% once places were checked and 18% with dates. The second version rewrote each judgment call, such as what counts as current, where an event belongs, and what date “a few days ago” means, as a numbered rule with a single answer."
+      },
+      {
+        "title": "Hold the detectors fixed",
+        "body": "Every signal passes through the same transform, detectors, 42-setting grid, and a hit window fixed before tuning. Each season is scored with the setting chosen on the other 21, and signals are compared season by season with a sign test."
+      }
+    ],
+    "results": [
+      {
+        "label": "Combined item alarm",
+        "value": "19 of 22 onsets",
+        "context": "First alarm from four weeks before to one week after the FluNet onset, with one false alarm (score 18). Beat article volume in 14 seasons, lost 4, tied 4 (sign test p = 0.031)."
+      },
+      {
+        "label": "Article-level extraction F1",
+        "value": "89.3%",
+        "context": "Whether an article reports current human flu, on 1,098 labeled articles. Precision 91.3%, recall 87.3%, 95% bootstrap interval 86.5–91.5%. DeepSeek V4.1 Flash."
+      }
+    ],
+    "limitations": "Twenty-two seasons in three countries, and the United States supplies 87% of extracted records. News was collected only around known onsets, so hit rates are inflated by design and are not comparable to published surveillance rates; only the comparison between signals holds. The item signals were designed after an earlier preregistered test on nine held-out seasons, where content articles did not beat article volume, so the 19-of-22 result is post hoc and untested on new seasons. The median lead is seven days, about zero once publication lag is counted. Labels were produced by an LLM under team review, without clinical experts.",
+    "lesson": "With the detectors held fixed, what a signal counts mattered more than how it was detected. Article volume did no better than alarming on the calendar.",
+    "chart": {
+      "type": "bar",
+      "title": "Flu-season onsets detected, 22 country-seasons",
+      "unit": "",
+      "decimals": 0,
+      "caption": "Leave-one-season-out over 22 seasons (United States 8, Australia 6, India 8). A hit is a first alarm from four weeks before to one week after the FluNet onset; a false alarm comes earlier. The calendar baseline alarms on each country’s usual onset week with no news. Item signals are post hoc.",
+      "series": [
+        {
+          "name": "Hits",
+          "tone": "green"
+        },
+        {
+          "name": "False alarms",
+          "tone": "magenta"
+        }
+      ],
+      "rows": [
+        {
+          "label": "Combined item alarm",
+          "values": [19, 1]
+        },
+        {
+          "label": "Confirmed cases",
+          "values": [14, 2]
+        },
+        {
+          "label": "Content articles",
+          "values": [12, 1]
+        },
+        {
+          "label": "Calendar, no news",
+          "values": [9, 4]
+        },
+        {
+          "label": "Article volume",
+          "values": [7, 2]
+        }
+      ]
+    }
+  }
+}

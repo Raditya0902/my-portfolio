@@ -3,7 +3,7 @@ import Layout from '../../layouts/Layout.astro';
 import ProjectCard from '../../components/ProjectCard.astro';
 import { getPortfolio } from '../../lib/content';
 import { categories } from '../../lib/content-schemas';
-const { projects, featured } = await getPortfolio();
+const { projects, studies } = await getPortfolio();
 ---
 <Layout title="Projects" description="Explore Aditya Rallapalli’s software systems, data science studies, ML infrastructure, and AI applications, with six detailed engineering case studies.">
   <div class="shell page-hero"><a class="breadcrumb" href="/">← Back home</a><p class="eyebrow">The project directory</p><h1>Different problems.<br /><span class="accent">The same curiosity.</span></h1><p class="lead">From a database built in Go to controlled model experiments. A selection of projects, with the decisions and evidence behind the work.</p></div>
@@ -11,7 +11,7 @@ const { projects, featured } = await getPortfolio();
     <div class="filter-bar" role="group" aria-label="Filter projects by discipline" hidden>
       {['All projects', ...categories].map((category, index) => <button type="button" data-filter={index === 0 ? 'all' : category} aria-pressed={index === 0 ? 'true' : 'false'}>{category}</button>)}
     </div>
-    <p class="result-count" role="status" aria-live="polite" aria-atomic="true" data-featured-count={featured.length}><span id="project-count">{projects.length}</span> projects · {featured.length} engineering case studies</p>
+    <p class="result-count" role="status" aria-live="polite" aria-atomic="true" data-featured-count={studies.length}><span id="project-count">{projects.length}</span> projects · {studies.length} engineering case studies</p>
     <div class="project-grid" id="project-list">{projects.map((project) => <ProjectCard project={project} compact />)}</div>
     <p id="empty-projects" class="muted" hidden>No projects match this discipline.</p>
   </section>

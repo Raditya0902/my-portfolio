@@ -7,6 +7,9 @@ import { getPortfolio, formatMonth, formatDay } from '../lib/content';
 const { profile, projects, featured, status } = await getPortfolio();
 const { basics, about, work, education } = profile;
 const recent = [...status.recentActivity].filter((commit) => !/\/(my-portfolio|raditya0902|neetcode-submissions[^/]*)$/i.test(commit.repo)).sort((a, b) => b.timestamp.localeCompare(a.timestamp)).slice(0, 3);
+// Curated repositories use their short portfolio slug; long team repo names crowd the list.
+const slugByRepo = new Map(projects.map((project) => [project.repo.toLowerCase(), project.slug]));
+const activityLabel = (repo: string) => slugByRepo.get(repo.toLowerCase()) ?? repo.split('/')[1];
 ---
 <Layout>
   <section class="hero shell" aria-labelledby="hero-heading">
@@ -50,7 +53,7 @@ const recent = [...status.recentActivity].filter((commit) => !/\/(my-portfolio|r
   <section class="shell section activity-section" aria-labelledby="activity-heading">
     <SectionHeading number="04" title="Recent activity" id="activity-heading">From the workbench.</SectionHeading>
     <p class="activity-date">{status.lastUpdate ? <>GitHub snapshot updated <time datetime={status.lastUpdate}>{formatDay(status.lastUpdate)}</time>. Checked daily.</> : 'GitHub activity is not available yet.'}</p>
-    {recent.length ? <ul class="activity-list">{recent.map((commit) => <li><a href={commit.url}><span class="commit-repo">{commit.repo.split('/')[1]}</span><span class="commit-message">{commit.kind === 'pull_request' ? 'Merged PR: ' : ''}{commit.message.split('\n')[0]}</span><time datetime={commit.timestamp}>{formatDay(commit.timestamp)}</time><span aria-hidden="true">↗</span></a></li>)}</ul> : <p class="muted">Browse my <a href="https://github.com/Raditya0902">GitHub profile</a> for the latest work.</p>}
+    {recent.length ? <ul class="activity-list">{recent.map((commit) => <li><a href={commit.url}><span class="commit-repo">{activityLabel(commit.repo)}</span><span class="commit-message">{commit.kind === 'pull_request' ? 'Merged PR: ' : ''}{commit.message.split('\n')[0]}</span><time datetime={commit.timestamp}>{formatDay(commit.timestamp)}</time><span aria-hidden="true">↗</span></a></li>)}</ul> : <p class="muted">Browse my <a href="https://github.com/Raditya0902">GitHub profile</a> for the latest work.</p>}
   </section>
   <Contact basics={basics} />
 </Layout>

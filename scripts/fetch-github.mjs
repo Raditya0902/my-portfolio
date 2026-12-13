@@ -5,13 +5,16 @@ import { z } from 'zod';
 import { catalogSchema, portfolioSchema, statusSchema } from '../src/lib/content-schemas.ts';
 
 const root = fileURLToPath(new URL('../', import.meta.url));
+const COMMITS_PER_REPO = 3;
+// Read past merge commits so each repository can still fill its quota.
+const COMMIT_PAGE_SIZE = 20;
 const apiRepo = z.object({
   full_name: z.string(), html_url: z.url(), topics: z.array(z.string()).nullish(),
   language: z.string().nullish(), stargazers_count: z.number().int().nonnegative().optional(),
   updated_at: z.iso.datetime(), pushed_at: z.iso.datetime().nullable().optional(),
 });
 const apiCommit = z.object({
-  html_url: z.url(),
+  html_url: z.url(), parents: z.array(z.unknown()).optional(),
   commit: z.object({ message: z.string(), author: z.object({ date: z.iso.datetime() }).nullable() }),
 });
 const apiPull = z.object({
@@ -55,9 +58,12 @@ export async function fetchSnapshot(catalogInput, { fetchImpl = fetch, token = p
     language: repo.language ?? null, stars: repo.stargazers_count ?? 0, updatedAt: repo.updated_at,
   }));
   const active = [...selected].filter((repo) => repo.pushed_at).sort((a, b) => b.pushed_at.localeCompare(a.pushed_at)).slice(0, 3);
+  // Team repositories are curated too, so keep only the profile account's own commits.
+  const authorQuery = githubUsername ? `&author=${encodeURIComponent(githubUsername)}` : '';
   const recentActivity = (await Promise.all(active.map(async (repo) => {
-    const commits = z.array(apiCommit).parse(await request(`/repos/${repo.full_name}/commits?per_page=3`));
-    return commits.filter((item) => item.commit.author).map((item) => ({ kind: 'commit', repo: repo.full_name, url: item.html_url, message: item.commit.message, timestamp: item.commit.author.date }));
+    const commits = z.array(apiCommit).parse(await request(`/repos/${repo.full_name}/commits?per_page=${COMMIT_PAGE_SIZE}${authorQuery}`));
+    const authored = commits.filter((item) => item.commit.author && (item.parents?.length ?? 0) < 2).slice(0, COMMITS_PER_REPO);
+    return authored.map((item) => ({ kind: 'commit', repo: repo.full_name, url: item.html_url, message: item.commit.message, timestamp: item.commit.author.date }));
   }))).flat().sort((a, b) => b.timestamp.localeCompare(a.timestamp)).slice(0, 9);
   const paths = [...new Set(contributionUrls.map(pullRequestPath).filter(Boolean))];
   const contributions = (await Promise.all(paths.map(async (path) => {

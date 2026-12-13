@@ -17,8 +17,8 @@ const repo = { full_name: first.repo, html_url: `https://github.com/${first.repo
 test('all authored content validates and six studies have stable order', async () => {
   portfolioSchema.parse(JSON.parse(await readFile(new URL('../src/content/portfolio/main.json', import.meta.url), 'utf8')));
   statusSchema.parse(JSON.parse(await readFile(new URL('../src/content/status/github-data.json', import.meta.url), 'utf8')));
-  assert.equal(catalog.length, 14);
-  assert.deepEqual(prepareProjects([...catalog].reverse(), empty).filter((project) => project.featuredOrder).map((project) => project.slug), ['lsmdb','shopsphere','vllm-benchmarking','mini-feature-store','peft-comparison','rag-rbac']);
+  assert.equal(catalog.length, 15);
+  assert.deepEqual(prepareProjects([...catalog].reverse(), empty).filter((project) => project.featuredOrder).map((project) => project.slug), ['lsmdb','shopsphere','vllm-benchmarking','mini-feature-store','epidemic-intelligence','rag-rbac']);
 });
 test('duplicate slugs, repositories and ranks are rejected', () => {
   for (const duplicate of [first, { ...catalog[1], slug: first.slug }, { ...catalog[1], repo: first.repo.toUpperCase() }, { ...catalog[1], featuredOrder: first.featuredOrder }]) {
@@ -61,6 +61,28 @@ test('refresh sorts commits, drops missing authors, and strips discovery tags', 
   ] : [{ ...repo, pushed_at: now, topics: ['portfolio', 'go'] }]) });
   assert.deepEqual(result.repositories[0].topics, ['go']);
   assert.deepEqual(result.recentActivity.map((commit: { message: string }) => commit.message), ['Latest', 'First']);
+});
+test('commit activity only includes commits authored by the profile account', async () => {
+  const teamRepo = { ...first, repo: 'team-owner/shared-capstone', slug: 'shared-capstone', featuredOrder: undefined, study: undefined };
+  const commitUrls: string[] = [];
+  await fetchSnapshot([teamRepo], {
+    now: () => now,
+    githubUsername: 'Raditya0902',
+    fetchImpl: async (url: string) => {
+      if (url.includes('/commits?')) { commitUrls.push(url); return Response.json([]); }
+      return Response.json([{ ...repo, full_name: teamRepo.repo, html_url: `https://github.com/${teamRepo.repo}`, pushed_at: now }]);
+    },
+  });
+  assert.equal(commitUrls.length, 1);
+  assert.equal(new URL(commitUrls[0]).searchParams.get('author'), 'Raditya0902');
+});
+test('merge commits are skipped and three authored commits are kept per repository', async () => {
+  const commit = (n: number, parents: number) => ({ html_url: `https://github.com/example/commit/${n}`, parents: Array.from({ length: parents }, () => ({})), commit: { message: `Commit ${n}`, author: { date: `2026-09-0${n}T00:00:00Z` } } });
+  const result = await fetchSnapshot([first], {
+    now: () => now,
+    fetchImpl: async (url: string) => Response.json(url.includes('/commits?') ? [commit(5, 2), commit(4, 1), commit(3, 2), commit(2, 1), commit(1, 1)] : [{ ...repo, pushed_at: now }]),
+  });
+  assert.deepEqual(result.recentActivity.map((item) => item.message), ['Commit 4', 'Commit 2', 'Commit 1']);
 });
 test('merged, authored open source PRs appear by merge date alongside project commits', async () => {
   const pullUrl = 'https://github.com/promptfoo/promptfoo/pull/10659';

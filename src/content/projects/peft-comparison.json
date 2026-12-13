@@ -16,7 +16,6 @@
   "signal": "No adapter beat the zero-shot baseline.",
   "decision": "Rerun every condition through one evaluation pipeline, and withdraw claims the evidence no longer supports.",
   "kind": "ML experiment",
-  "featuredOrder": 5,
   "sources": [
     {
       "label": "Project documentation",
