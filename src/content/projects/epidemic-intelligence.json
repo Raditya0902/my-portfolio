@@ -39,11 +39,63 @@
   "study": {
     "problem": "Event-based surveillance systems flag a disease when coverage spikes, so a burst of vaccine-campaign stories looks the same as a burst of illness. Can a language model that reads what flu articles report detect the start of a flu season, as measured by WHO FluNet test positivity, better than counting how many flu articles there are?",
     "built": "With a team of four, built an end-to-end pipeline from GDELT news records to onset alarms, scored against WHO FluNet. My commits cover pooling the corpus, the stratified labeling split and rulebook, the full extraction runs on Fireworks and DeepSeek with cached prompt prefixes, the weekly signals and change-point detectors, the leave-one-season-out evaluation, and the report figures.",
-    "flow": [
-      "GDELT news records",
-      "LLM rulebook extraction",
-      "Weekly change-point alarms",
-      "Scored against FluNet"
+    "diagram": [
+      {
+        "stage": "Collect",
+        "nodes": [
+          {
+            "label": "GDELT records",
+            "detail": "Six countries, 2015–2024 seasons"
+          },
+          {
+            "label": "WHO FluNet",
+            "detail": "Onsets set the season windows"
+          }
+        ]
+      },
+      {
+        "stage": "Corpus",
+        "nodes": [
+          {
+            "label": "Fetch and clean",
+            "detail": "Trafilatura, quality gates"
+          },
+          {
+            "label": "Near-copy removal",
+            "detail": "MinHash, Jaccard ≥ 0.8: 50,640 stories"
+          }
+        ]
+      },
+      {
+        "stage": "Extract",
+        "nodes": [
+          {
+            "label": "Flu-word filter",
+            "detail": "39,248 articles sent"
+          },
+          {
+            "label": "DeepSeek V4.1 Flash",
+            "detail": "Rulebook records with quoted evidence"
+          }
+        ]
+      },
+      {
+        "stage": "Detect",
+        "nodes": [
+          {
+            "label": "Weekly signals",
+            "detail": "Anscombe-transformed counts"
+          },
+          {
+            "label": "BCP and BOCPD",
+            "detail": "Settings by leave-one-season-out"
+          },
+          {
+            "label": "Score",
+            "detail": "Against the FluNet onset"
+          }
+        ]
+      }
     ],
     "architecture": "GDELT records for six countries and the 2015–2024 seasons are kept when they carry an influenza theme and fall within ten weeks before to two weeks after a FluNet onset. Pages are fetched and cleaned with Trafilatura, and near-copies (Jaccard ≥ 0.8, MinHash) are removed, leaving 50,640 stories. A flu-vocabulary filter passes 39,248 to DeepSeek V4.1 Flash at temperature zero, which follows a numbered rulebook to judge each article and extract cases, admissions, deaths, and trends with quoted evidence. Weekly counts are Anscombe-transformed and passed to BCP and BOCPD detectors over 22 country-seasons in the United States, Australia, and India.",
     "decisions": [

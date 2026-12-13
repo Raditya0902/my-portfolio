@@ -51,7 +51,8 @@ export const projectSchema = z.object({
   sources: z.array(link).min(1),
   study: z.object({
     problem: text, built: text, architecture: text,
-    flow: z.array(text).min(2),
+    // Stages of the architecture diagram, left to right; each lists the components that do the work.
+    diagram: z.array(z.object({ stage: text, nodes: z.array(z.object({ label: text, detail: text.optional() })).min(1).max(3) })).min(2).max(4),
     decisions: z.array(z.object({ title: text, body: text })).min(1),
     results: z.array(z.object({ label: text, value: text, context: text })).min(1),
     limitations: text, lesson: text,

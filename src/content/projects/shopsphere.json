@@ -34,11 +34,46 @@
   "study": {
     "problem": "How can a data scientist decide whether a product change works, forecast inventory needs, and keep a churn model useful over time?",
     "built": "Built ExperimentIQ for treatment-effect analysis, ForecastIQ for forecast-driven inventory simulation, and ModelGuard for churn prediction, model registration, API serving, and drift monitoring. All three use a shared synthetic dataset for a fictional company.",
-    "flow": [
-      "Synthetic data",
-      "Analysis & features",
-      "Evaluation",
-      "Decisions & serving"
+    "diagram": [
+      {
+        "stage": "Data",
+        "nodes": [
+          {
+            "label": "Deterministic generator",
+            "detail": "One synthetic dataset for a fictional company"
+          }
+        ]
+      },
+      {
+        "stage": "Studies",
+        "nodes": [
+          {
+            "label": "ExperimentIQ",
+            "detail": "Assignment and leakage checks, then effects"
+          },
+          {
+            "label": "ForecastIQ",
+            "detail": "Forecast models and inventory policies"
+          },
+          {
+            "label": "ModelGuard",
+            "detail": "Churn model on historical snapshots, with drift monitoring"
+          }
+        ]
+      },
+      {
+        "stage": "Serving",
+        "nodes": [
+          {
+            "label": "MLflow registry",
+            "detail": "Registered churn models"
+          },
+          {
+            "label": "FastAPI endpoint",
+            "detail": "Churn predictions"
+          }
+        ]
+      }
     ],
     "architecture": "A shared deterministic data generator supplies the studies. ExperimentIQ checks assignment and leakage before estimating effects. ForecastIQ compares forecasting models and inventory policies. ModelGuard uses historical customer snapshots, an MLflow registry, and a FastAPI prediction endpoint.",
     "decisions": [

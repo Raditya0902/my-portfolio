@@ -33,11 +33,55 @@
   "study": {
     "problem": "What does a database need to keep a write correct when processes crash, leaders change, or a follower falls behind?",
     "built": "Built an embedded LSM engine with a write-ahead log, immutable SSTables, Bloom filters, sparse indexes, range scans, and size-tiered compaction. A separate replica mode uses that engine as the state machine for a three-node Raft cluster that can grow to five nodes through joint consensus.",
-    "flow": [
-      "gRPC client",
-      "Raft quorum",
-      "Committed log",
-      "LSM state"
+    "diagram": [
+      {
+        "stage": "Client",
+        "nodes": [
+          {
+            "label": "gRPC client",
+            "detail": "Benchmarked with closed-loop writers"
+          }
+        ]
+      },
+      {
+        "stage": "Consensus",
+        "nodes": [
+          {
+            "label": "Raft leader",
+            "detail": "Orders commands, batches appends"
+          },
+          {
+            "label": "Followers",
+            "detail": "Three nodes, up to five via joint consensus"
+          }
+        ]
+      },
+      {
+        "stage": "Commit",
+        "nodes": [
+          {
+            "label": "Majority persist",
+            "detail": "A write succeeds only after a quorum commits it"
+          },
+          {
+            "label": "Durable snapshots",
+            "detail": "Bound the log; streamed in chunks to laggards"
+          }
+        ]
+      },
+      {
+        "stage": "Storage",
+        "nodes": [
+          {
+            "label": "LSM engine",
+            "detail": "WAL, SSTables, Bloom filters, compaction"
+          },
+          {
+            "label": "Embedded mode",
+            "detail": "Its own WAL-based recovery path"
+          }
+        ]
+      }
     ],
     "architecture": "The replicated path persists and orders commands through Raft before applying them to the LSM engine. A write succeeds only after a majority has persisted and committed it. Durable snapshots bound the retained log and are streamed in chunks to followers that fall behind. The embedded mode keeps its own WAL-based recovery path.",
     "decisions": [

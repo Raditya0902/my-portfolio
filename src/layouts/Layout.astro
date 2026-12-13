@@ -39,7 +39,7 @@ const previewImage = Astro.url.pathname === '/' ? new URL('/social-preview.png',
       <a class="wordmark" href="/" aria-label={`${basics.name}, home`}><span class="monogram" aria-hidden="true">ar<span>.</span></span><span>Aditya Rallapalli</span></a>
       <nav aria-label="Main navigation">
         <a href="/projects" aria-current={isProjects ? 'page' : undefined}>Projects</a>
-        <a href="/#experience">Experience</a>
+        <a class="nav-secondary" href="/#experience">Experience</a>
         <a href="/#contact">Contact <span aria-hidden="true">↗</span></a>
       </nav>
     </header>

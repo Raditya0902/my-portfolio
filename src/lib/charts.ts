@@ -81,3 +81,38 @@ function spreadLabels<T extends { labelY: number }>(series: T[], plot: { top: nu
 export function formatTick(value: number): string {
   return value.toLocaleString('en-US', { maximumFractionDigits: 2 });
 }
+
+/** Card-sized thumbnails of a study's chart. Decorative: the full chart lives on the study page. */
+const MINI = { width: 160, height: 56, barGap: 2, groupGap: 8 } as const;
+
+export interface MiniBars { width: number; height: number; bars: { x: number; y: number; width: number; height: number; tone: string }[] }
+
+export function miniBars(chart: BarChart): MiniBars {
+  const { width, height, barGap, groupGap } = MINI;
+  const { max } = barAxis(chart);
+  const perGroup = chart.series.length;
+  const totalGaps = (chart.rows.length - 1) * groupGap + chart.rows.length * (perGroup - 1) * barGap;
+  const barWidth = (width - totalGaps) / (chart.rows.length * perGroup);
+  const bars = chart.rows.flatMap((row, rowIndex) => row.values.map((value, index) => {
+    const barHeight = (share(value, max) / 100) * height;
+    const x = rowIndex * (perGroup * barWidth + (perGroup - 1) * barGap + groupGap) + index * (barWidth + barGap);
+    return { x, y: height - barHeight, width: barWidth, height: barHeight, tone: row.tone ?? chart.series[index].tone };
+  }));
+  return { width, height, bars };
+}
+
+export interface MiniLines { width: number; height: number; series: { tone: string; dashed: boolean; path: string; points: { x: number; y: number }[] }[] }
+
+export function miniLines(chart: LineChart): MiniLines {
+  const { width, height } = MINI;
+  const yMax = niceTicks(Math.max(...chart.series.flatMap((series) => series.values))).at(-1)!;
+  const logs = chart.x.map((value) => Math.log2(value));
+  const [minLog, maxLog] = [Math.min(...logs), Math.max(...logs)];
+  const xAt = (value: number) => ((Math.log2(value) - minLog) / (maxLog - minLog || 1)) * width;
+  const series = chart.series.map((entry) => {
+    const points = entry.values.map((value, index) => ({ x: xAt(chart.x[index]), y: height - (share(value, yMax) / 100) * height }));
+    const path = points.map((point, index) => `${index ? 'L' : 'M'}${point.x.toFixed(1)},${point.y.toFixed(1)}`).join(' ');
+    return { tone: entry.tone, dashed: entry.dashed, path, points };
+  });
+  return { width, height, series };
+}

@@ -1,0 +1,15 @@
+---
+import type { Project } from '../lib/content-schemas';
+interface Props { diagram: NonNullable<Project['study']>['diagram'] }
+const { diagram } = Astro.props;
+const step = (index: number) => String(index + 1).padStart(2, '0');
+---
+<figure class="architecture">
+  <ol class="diagram" style={`--stages: ${diagram.length}`} aria-label="System architecture, in order">
+    {diagram.map((stage, index) => <li class="diagram-stage">
+      <p class="diagram-step"><span>{step(index)}</span> {stage.stage}</p>
+      <ul>{stage.nodes.map((node) => <li class="diagram-node"><span class="diagram-label">{node.label}</span>{node.detail && <span class="diagram-detail">{node.detail}</span>}</li>)}</ul>
+    </li>)}
+  </ol>
+  <figcaption>A simplified architecture; implementation details are linked below.</figcaption>
+</figure>

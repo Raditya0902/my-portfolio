@@ -26,6 +26,8 @@ Use the local URL printed by the development server. Review at mobile, tablet, a
 
 A `featuredOrder` requires a `study`. Repository identities, slugs, and featured ranks must be unique. Every project with a `study` gets a page at `/projects/[slug]`, so a study rotated off the homepage (remove its `featuredOrder`) keeps its URL; cards without a study link to their GitHub repositories. Metadata joins by repository identity, never by display title. Missing GitHub metadata does not remove curated projects.
 
+A study’s `diagram` lists two to four stages, each with one to three components, drawn as the case-study architecture. Its first `results` entry is the headline on the homepage card, and its chart also renders as the card’s small thumbnail.
+
 To add a project, add a JSON record matching the shared project schema. Use an existing record as a shape reference. Select only demonstrated technologies; the internal `portfolio` topic is never displayed. The GitHub topic no longer controls publication. Counts are derived from the catalog.
 
 ## Evidence and links

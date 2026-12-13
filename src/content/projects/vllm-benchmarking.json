@@ -30,11 +30,51 @@
   "study": {
     "problem": "How much do batching and quantized kernels change LLM serving throughput, latency, memory use, and cost?",
     "built": "Built a FastAPI baseline with an OpenAI-compatible streaming endpoint, scripts for concurrency sweeps, a retrospective cost model, and Prometheus/Grafana monitoring. Used vLLM’s vendored load generator for consistent request measurement.",
-    "flow": [
-      "ShareGPT requests",
-      "Concurrency sweep",
-      "Serving engines",
-      "Metrics & cost"
+    "diagram": [
+      {
+        "stage": "Workload",
+        "nodes": [
+          {
+            "label": "ShareGPT requests",
+            "detail": "100 per run, same client for every engine"
+          }
+        ]
+      },
+      {
+        "stage": "Sweep",
+        "nodes": [
+          {
+            "label": "Concurrency",
+            "detail": "1, 4, 8, 16, 32"
+          }
+        ]
+      },
+      {
+        "stage": "Engines",
+        "nodes": [
+          {
+            "label": "vLLM",
+            "detail": "fp16, AWQ, GPTQ"
+          },
+          {
+            "label": "Serial HF server",
+            "detail": "FastAPI baseline, one request at a time"
+          }
+        ]
+      },
+      {
+        "stage": "Reports",
+        "nodes": [
+          {
+            "label": "Throughput and latency",
+            "detail": "Prometheus and Grafana"
+          },
+          {
+            "label": "Cost",
+            "detail": "From the recorded GPU rental rate"
+          }
+        ]
+      }
     ],
     "architecture": "The same benchmark client calls vLLM or a serial HuggingFace server. Runs compare fp16, AWQ, and GPTQ at concurrency 1, 4, 8, 16, and 32. Reports translate measured output throughput into cost using the recorded GPU rental rate.",
     "decisions": [

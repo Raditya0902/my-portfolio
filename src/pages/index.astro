@@ -4,8 +4,16 @@ import ProjectCard from '../components/ProjectCard.astro';
 import SectionHeading from '../components/SectionHeading.astro';
 import Contact from '../components/Contact.astro';
 import { getPortfolio, formatMonth, formatDay } from '../lib/content';
-const { profile, projects, featured, status } = await getPortfolio();
+const { profile, projects, featured, studies, status } = await getPortfolio();
 const { basics, about, work, education } = profile;
+// Hero facts come from the validated content, never hand-typed counts.
+const [degree] = education;
+const mergedPullRequests = work.filter((job) => job.kind === 'Open source').flatMap((job) => job.contributions ?? []).length;
+const proof = [
+  { value: degree.score, label: `GPA · MS, ASU, ${formatMonth(degree.endDate)}` },
+  { value: String(studies.length), label: 'Engineering case studies' },
+  { value: String(mergedPullRequests), label: 'Merged open-source PRs' },
+];
 const recent = [...status.recentActivity].filter((commit) => !/\/(my-portfolio|raditya0902|neetcode-submissions[^/]*)$/i.test(commit.repo)).sort((a, b) => b.timestamp.localeCompare(a.timestamp)).slice(0, 3);
 // Curated repositories use their short portfolio slug; long team repo names crowd the list.
 const slugByRepo = new Map(projects.map((project) => [project.repo.toLowerCase(), project.slug]));
@@ -15,14 +23,14 @@ const activityLabel = (repo: string) => slugByRepo.get(repo.toLowerCase()) ?? re
   <section class="hero shell" aria-labelledby="hero-heading">
     <div class="hero-intro"><p class="eyebrow"><span class="status-dot" aria-hidden="true"></span> Software · Data · Machine Learning</p><p class="hero-location">Tempe, Arizona</p></div>
     <h1 id="hero-heading">I build systems that hold up, <br class="desktop-break" /> <span>and measure where they don’t.</span></h1>
-    <div class="hero-bottom"><p class="hero-description">MS Data Science student at Arizona State University.<br class="desktop-break" /> I work across backend systems, data pipelines, and<br class="desktop-break" /> machine learning, from storage internals to evaluated AI.</p>
+    <div class="hero-bottom"><p class="hero-description">MS in Data Science, Arizona State University.<br class="desktop-break" /> I work across backend systems, data pipelines, and<br class="desktop-break" /> machine learning, from storage internals to evaluated AI.</p>
       <div class="hero-actions"><a class="button" href="#featured">View projects <span aria-hidden="true">↘</span></a><a class="text-link" href="#contact">Contact me <span aria-hidden="true">↗</span></a>{basics.resumeUrl && <a class="text-link" href={basics.resumeUrl}>View resume <span aria-hidden="true">↗</span></a>}</div>
     </div>
-    <div class="hero-footnote"><span>Currently at ASU <span aria-hidden="true">/</span> MS expected Dec 2026</span><div class="social-links">{basics.profiles.map((profile) => <a href={profile.url}>{profile.network} <span aria-hidden="true">↗</span></a>)}</div></div>
+    <div class="hero-footnote"><ul class="proof" aria-label="At a glance">{proof.map((fact) => <li><span class="proof-value">{fact.value}</span><span class="proof-label">{fact.label}</span></li>)}</ul><div class="social-links">{basics.profiles.map((profile) => <a href={profile.url}>{profile.network} <span aria-hidden="true">↗</span></a>)}</div></div>
   </section>
 
   <section class="shell section" id="featured" aria-labelledby="featured-heading">
-    <SectionHeading number="01" title="Selected work" id="featured-heading" description="Six projects across systems, data, and applied ML. Every result comes with its measurement conditions, including the ones that went against me.">Engineering, in practice.<a slot="action" class="text-link" href="/projects">All {projects.length} projects <span aria-hidden="true">↗</span></a></SectionHeading>
+    <SectionHeading number="01" title="Selected work" id="featured-heading" description={`${featured.length} projects across systems, data, and applied ML. Every result comes with its measurement conditions, including the ones that went against me.`}>Engineering, in practice.<a slot="action" class="text-link" href="/projects">All {projects.length} projects <span aria-hidden="true">↗</span></a></SectionHeading>
     <div class="project-grid">{featured.map((project) => <ProjectCard project={project} />)}</div>
   </section>
 
@@ -30,7 +38,7 @@ const activityLabel = (repo: string) => slugByRepo.get(repo.toLowerCase()) ?? re
     <SectionHeading number="02" title="About" id="about-heading">Curious about the<br />whole system.</SectionHeading>
     <div class="about-copy">
       <div class="prose">{about.map((paragraph) => <p>{paragraph}</p>)}</div>
-      <div class="education-compact"><p class="eyebrow">Education</p><ul>{education.map((degree, index) => <li><h3>{degree.institution}</h3><p>{degree.area}</p><p class="education-meta">{formatMonth(degree.startDate)} – {index === 0 ? 'Expected ' : ''}{formatMonth(degree.endDate)} · GPA {degree.score}</p></li>)}</ul></div>
+      <div class="education-compact"><p class="eyebrow">Education</p><ul>{education.map((degree) => <li><h3>{degree.institution}</h3><p>{degree.area}</p><p class="education-meta">{formatMonth(degree.startDate)} – {formatMonth(degree.endDate)} · GPA {degree.score}</p></li>)}</ul></div>
     </div>
   </section>
 

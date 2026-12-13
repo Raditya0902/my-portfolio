@@ -4,7 +4,8 @@
 
 - [x] Resume: decided not to publish one. Aditya tailors the resume per job description, and a generic copy on the site would go stale. `basics.resumeUrl` stays absent; the hero link renders only if it is set.
 - [x] Confirm the permanent production domain: `https://adityarallapalli.com/`. This is the canonical origin used by Astro configuration, page metadata, sitemap, and robots.txt.
-- [ ] Confirm current GPA values, degree dates, internship dates, and preferred availability wording before publication. Existing education and dates were retained.
+- [x] ASU MS completed Dec 2026 with a 4.00 GPA (confirmed by Aditya on 2026-12-12). Student wording was replaced with graduate wording.
+- [ ] Confirm internship dates and preferred availability wording (role type, start date) before publication.
 - [ ] Supply links for the previously listed LlamaIndex, LangChain, and ChromaDB contributions. The public merged-PR search during this review returned a GoDFS contribution, which is linked. Unverified specific merged claims are omitted, not treated as disproved.
 - [ ] Confirm team size and personal ownership for each project. Do not imply sole authorship where it has not been established.
 - [ ] Provide stable public demo URLs or short walkthrough recordings. Localhost, setup instructions, and paid phone services are not public demos.
@@ -24,6 +25,8 @@ Re-reviewed on 2026-11-22 UTC against each repository's latest default branch. R
 | Epidemic intelligence (ASU capstone, team of four) | Report `FSE570_Capstone_Project_Report.pdf` (not public); `flu_signal/ITEM_SIGNAL_RESULTS.md`; `report_figures/README.md`; `llm-extractor/README.md` | Added 2026-12-12 at featured rank 5, replacing PEFT. Ownership is stated from Aditya's commits (pooling, labeling split and rulebook, extraction runs, weekly signals, detectors, LOSO evaluation, figures). Chart: hits and false alarms over 22 LOSO seasons at the −4..+1 window. The item-signal result (19/1/2) is post hoc per the repo; the preregistered by-year test favored article volume, and this is stated in Limits. Hit rates are inflated by onset-centered collection. |
 | PEFT comparison (no longer featured; page kept) | README (2026-11-19); `results/phase1-v1/references-v100/report_tables_answer_first.md`; `report/phase0_audit.md` | The original report is superseded. Chart: same-pipeline accuracy with 95% bootstrap intervals. Zero-shot 0.7422 is highest but not distinguishable from five-shot or 2-epoch IA3 (0.7210). Latency, overfitting, and category claims are withdrawn. |
 | RAG RBAC | README Evaluation section; `EVAL_RESULTS.md` (2026-11-22 entry) | Chart: faithfulness and relevancy by question type. Current: faithfulness 0.9490, relevancy 0.8831 on 40 answerable questions, 10/10 refusals, deepseek-chat judge. Earlier scores used other judges, models, or question sets and are not comparable. |
+
+Case-study diagrams (`study.diagram`) restate components already named in each study’s architecture, build, or chart text; they add no new claims. Homepage cards show each study’s first result, and the hero facts are derived from content (degree GPA, study count, listed merged PRs).
 
 The directory’s additional project summaries are grounded in their public READMEs. Diffuse Refactor is described as a limited benchmark study, without its original claim of general proof. Graph Analytics is described as an educational ETL/graph project, without asserting real-time streaming or Kafka usage.
 

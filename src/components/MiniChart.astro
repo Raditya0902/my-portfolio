@@ -1,0 +1,23 @@
+---
+// Card-sized, decorative thumbnail of a study's evidence. The headline result is in the card text and the full chart is on the study page.
+import type { Project } from '../lib/content-schemas';
+import { miniBars, miniLines } from '../lib/charts';
+interface Props { study: NonNullable<Project['study']> }
+const { study } = Astro.props;
+const bars = study.chart?.type === 'bar' ? miniBars(study.chart) : undefined;
+const lines = study.chart?.type === 'line' ? miniLines(study.chart) : undefined;
+const frame = bars ?? lines ?? { width: 160, height: 56 };
+// Point-in-time glyph: snapshots on a timeline, the selected one is the newest before the event.
+const TIMELINE = { axis: 44, event: 116, ttlStart: 52, dots: [{ x: 20, state: 'rejected' }, { x: 70, state: 'eligible' }, { x: 104, state: 'selected' }, { x: 140, state: 'rejected' }] } as const;
+---
+{(bars || lines || study.figure === 'point-in-time') && <svg class="mini-chart" viewBox={`0 0 ${frame.width} ${frame.height}`} aria-hidden="true" focusable="false">
+  <line class="mini-base" x1="0" x2={frame.width} y1={frame.height} y2={frame.height} />
+  {bars?.bars.map((item) => <rect x={item.x.toFixed(1)} y={item.y.toFixed(1)} width={item.width.toFixed(1)} height={item.height.toFixed(1)} data-tone={item.tone} />)}
+  {lines?.series.map((series) => <path d={series.path} data-tone={series.tone} class:list={{ dashed: series.dashed }} />)}
+  {!bars && !lines && <g class="mini-timeline">
+    <rect class="mini-ttl" x={TIMELINE.ttlStart} y="20" width={TIMELINE.event - TIMELINE.ttlStart} height={TIMELINE.axis - 20} />
+    <line class="mini-axis" x1="4" x2="156" y1={TIMELINE.axis} y2={TIMELINE.axis} />
+    <line class="mini-event" x1={TIMELINE.event} x2={TIMELINE.event} y1="8" y2="52" />
+    {TIMELINE.dots.map((dot) => <circle cx={dot.x} cy={TIMELINE.axis} r={dot.state === 'selected' ? 5 : 3.5} data-state={dot.state} />)}
+  </g>}
+</svg>}

@@ -30,11 +30,54 @@
   "study": {
     "problem": "A shared knowledge assistant must answer useful questions without retrieving documents the current user is not allowed to read.",
     "built": "Built a RAG application with JWT authentication, Redis token revocation, department-scoped hybrid retrieval (BM25 plus vector search), cross-encoder reranking, streaming responses, and 191 automated tests.",
-    "flow": [
-      "Authenticated request",
-      "Scoped hybrid retrieval",
-      "Rerank & generate",
-      "Output handling"
+    "diagram": [
+      {
+        "stage": "Request",
+        "nodes": [
+          {
+            "label": "JWT auth and rate limits",
+            "detail": "Redis-backed token revocation"
+          },
+          {
+            "label": "Input guardrails",
+            "detail": "Injection and off-topic blocks"
+          }
+        ]
+      },
+      {
+        "stage": "Retrieve",
+        "nodes": [
+          {
+            "label": "Hybrid search",
+            "detail": "BM25 plus vectors, both scoped to the user’s departments"
+          }
+        ]
+      },
+      {
+        "stage": "Generate",
+        "nodes": [
+          {
+            "label": "Cross-encoder rerank"
+          },
+          {
+            "label": "Streaming answer",
+            "detail": "gpt-oss-120b, facts-first prompt"
+          }
+        ]
+      },
+      {
+        "stage": "Respond",
+        "nodes": [
+          {
+            "label": "Output handling",
+            "detail": "PII redaction"
+          },
+          {
+            "label": "Conversation state",
+            "detail": "Stored in Redis"
+          }
+        ]
+      }
     ],
     "architecture": "Requests pass through per-user rate limits, authentication, and input guardrails that block injection and off-topic queries, with Llama Prompt Guard 2 as an optional second check. Both halves of retrieval are restricted to the user’s departments before reranking. Redis stores conversation state and revoked tokens, and output handling redacts PII.",
     "decisions": [

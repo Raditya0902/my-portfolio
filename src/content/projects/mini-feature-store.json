@@ -34,11 +34,51 @@
   "study": {
     "problem": "A model can look excellent offline if its training features contain information that only became available after a prediction event. How can a feature store prevent that leakage?",
     "built": "Built a YAML feature registry, event-time materialization of hourly driver snapshots into Parquet, online serving of each driver’s latest snapshot from Redis, and an HTTP API for online and historical retrieval. A separate PySpark job demonstrates batch aggregation on larger inputs.",
-    "flow": [
-      "Feature registry",
-      "Materialization",
-      "Parquet / Redis",
-      "Training / inference"
+    "diagram": [
+      {
+        "stage": "Define",
+        "nodes": [
+          {
+            "label": "YAML registry",
+            "detail": "Entities, feature views, TTLs"
+          }
+        ]
+      },
+      {
+        "stage": "Materialize",
+        "nodes": [
+          {
+            "label": "Hourly snapshots",
+            "detail": "Event-time, from completed trips"
+          }
+        ]
+      },
+      {
+        "stage": "Store",
+        "nodes": [
+          {
+            "label": "Parquet",
+            "detail": "Offline snapshot history"
+          },
+          {
+            "label": "Redis",
+            "detail": "Latest closed snapshot per driver"
+          }
+        ]
+      },
+      {
+        "stage": "Retrieve",
+        "nodes": [
+          {
+            "label": "Historical join",
+            "detail": "Newest snapshot at or before the event, within TTL"
+          },
+          {
+            "label": "Online API",
+            "detail": "Latest features over HTTP"
+          }
+        ]
+      }
     ],
     "architecture": "The registry describes entities, feature views, and TTLs. Materialization turns completed trips into hourly snapshots, keeps the history in Parquet, and publishes each driver’s latest closed snapshot to Redis. Historical retrieval picks, for each event, the newest snapshot at or before the event and within the TTL.",
     "decisions": [
